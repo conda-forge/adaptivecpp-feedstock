@@ -3,7 +3,7 @@ schema_version: 1
 context:
   name: AdaptiveCpp
   version: "25.10.0"
-  build_number: 10
+  build_number: 11
 
 package:
   name: ${{ name|lower }}
@@ -94,6 +94,8 @@ requirements:
   host:
     - clangdev
     - if: linux and x86_64
+      then: hip-devel
+    - if: linux and x86_64
       then: hipcc
     - if: not win
       then: lld ${{ llvm_version }}.*
@@ -105,7 +107,7 @@ requirements:
     - if: linux
       then: libopencl-devel
     - if: linux and x86_64
-      then: rocm-device-libs
+      then: rocm-device-libs 6.3.*
     - if: linux
       then: spirv-headers
     # The bundled translator links to SPIRV-Tools; use conda-forge's global pin
@@ -131,8 +133,6 @@ requirements:
     # The acpp driver defaults to the clang++ installed by clangxx.
     - if: linux
       then: clangxx ${{ llvm_version }}.*
-    - if: linux and x86_64
-      then: hip-runtime-amd
     - if: not win
       then: lld ${{ llvm_version }}.*
     - libllvm${{ llvm_version }}
@@ -143,7 +143,7 @@ requirements:
     - if: osx
       then: llvm-openmp ${{ llvm_version }}.*
     - if: linux and x86_64
-      then: rocm-device-libs
+      then: ${{ pin_compatible("rocm-device-libs", upper_bound="x.x") }}
     - if: cuda_compiler_version != "None" and linux
       then: cuda-nvvm-tools
   run_exports:
@@ -193,6 +193,12 @@ tests:
         then: test -f $PREFIX/lib/hipSYCL/librt-backend-ocl${SHLIB_EXT}
       - if: linux and x86_64
         then: test -f $PREFIX/lib/hipSYCL/librt-backend-hip${SHLIB_EXT}
+      - if: linux and x86_64
+        then: test -f $PREFIX/lib/amdgcn/bitcode/ockl.bc
+      - if: linux and x86_64
+        then: test -L $PREFIX/lib/hipSYCL/ext/bitcode/amdgcn
+      - if: linux and x86_64
+        then: test -f $PREFIX/lib/hipSYCL/ext/bitcode/amdgcn/ockl.bc
       - if: linux
         then: test -f $PREFIX/lib/hipSYCL/bitcode/libkernel-sscp-host-full.bc
       - if: linux
