@@ -3,7 +3,7 @@ schema_version: 1
 context:
   name: AdaptiveCpp
   version: "25.10.0"
-  build_number: 10
+  build_number: 11
 
 package:
   name: ${{ name|lower }}

@@ -60,6 +60,14 @@ fi
 if [[ "${with_rocm_backend}" == ON ]]; then
   cmake_extra_args+=("-DROCM_PATH=${PREFIX}")
   cmake_extra_args+=("-DROCM_DEVICE_LIBS_PATH=${PREFIX}/lib/amdgcn/bitcode")
+
+  # Link the amdgcn device bitcode path to the default lookup location of acpp
+  amdgcn_bitcode=("${PREFIX}"/lib/clang/*/lib/amdgcn/bitcode)
+  test ${#amdgcn_bitcode[@]} -eq 1
+  test -f "${amdgcn_bitcode[0]}/ockl.bc"
+  mkdir -p "${PREFIX}/lib/hipSYCL/ext/bitcode"
+  ln -sf "../../../${amdgcn_bitcode[0]#"${PREFIX}/lib/"}" \
+    "${PREFIX}/lib/hipSYCL/ext/bitcode/amdgcn"
 fi
 
 if [[ "${with_cuda_backend}" == ON && "${target_platform}" == linux-* ]]; then
