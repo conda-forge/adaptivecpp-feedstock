@@ -213,10 +213,10 @@ tests:
         then: test -x $PREFIX/lib/hipSYCL/ext/llvm-spirv/bin/llvm-spirv
       - if: linux
         then: $PREFIX/lib/hipSYCL/ext/llvm-spirv/bin/llvm-spirv --version
-      - if: osx and x86_64
+      - if: osx
         then: test -x $PREFIX/bin/clang++
-      - if: osx and x86_64
-        then: '! grep -R "_build_env.*/.*clang" $PREFIX/etc/AdaptiveCpp/acpp-core.json'
+      - if: osx
+        then: 'if grep "/build_env/" $PREFIX/etc/AdaptiveCpp/acpp-core.json; then exit 1; fi'
       - if: linux
         then: test -x $PREFIX/bin/clang++-${{ llvm_version }} || test -x $PREFIX/bin/clang++
       - if: linux
