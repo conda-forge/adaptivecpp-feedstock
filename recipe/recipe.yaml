@@ -17,18 +17,11 @@ source:
       # libraries, or gives the upstream bin/ layout a working relocatable RPATH.
       - if: linux
         then: patches/0001-Install-tool-binaries-to-the-same-folder-of-lib.patch
-      # Drop once the packaged release includes AdaptiveCpp/AdaptiveCpp#1956.
-      - if: linux
-        then: patches/0002-Fall-back-missing-functions.patch
       # Drop once upstream supports an offline external OpenCL header setup and
       # an externally supplied AdaptiveCpp SPIR-V translator source (see
       # AdaptiveCpp/AdaptiveCpp#1611).
       - if: linux
         then: patches/0003-Use-packaged-dependency-sources.patch
-      # Drop this downstream patch once AdaptiveCpp/AdaptiveCpp#2185 is merged
-      # and the packaged AdaptiveCpp release includes the fix.
-      - if: linux
-        then: patches/0004-Cross-compile-native-bitcode-tools.patch
   # AdaptiveCpp's translator fork has required address-space handling from
   # AdaptiveCpp/AdaptiveCpp#1825; conda-forge's llvm-spirv is not interchangeable.
   - if: linux and llvm_version == "16"
