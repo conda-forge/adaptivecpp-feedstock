@@ -130,14 +130,21 @@ requirements:
     # The acpp driver defaults to the clang++ installed by clangxx.
     - if: linux
       then: clangxx ${{ llvm_version }}.*
-    - if: not win
+    # osx-arm64 is built without AdaptiveCpp's LLVM compiler features and links
+    # no LLVM library, so it only needs clangdev (above) and OpenMP. Pinning the
+    # LLVM 16-19 packages there conflicts with the current macOS toolchain.
+    - if: osx and arm64
+      then: llvm-openmp >=${{ llvm_version }}
+    - if: not win and not (osx and arm64)
       then: lld ${{ llvm_version }}.*
-    - libllvm${{ llvm_version }}
-    - llvm ${{ llvm_version }}.*
+    - if: not (osx and arm64)
+      then: libllvm${{ llvm_version }}
+    - if: not (osx and arm64)
+      then: llvm ${{ llvm_version }}.*
     # The generic/OpenMP runtime JIT invokes opt/llc from the matching LLVM.
-    - if: not win
+    - if: not win and not (osx and arm64)
       then: llvm-tools ${{ llvm_version }}.*
-    - if: osx
+    - if: osx and x86_64
       then: llvm-openmp ${{ llvm_version }}.*
     - if: linux and x86_64
       then: ${{ pin_compatible("rocm-device-libs", upper_bound="x.x") }}
