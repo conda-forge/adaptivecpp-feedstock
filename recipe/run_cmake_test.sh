@@ -4,7 +4,7 @@ set -exo pipefail
 
 cmake_extra_args=()
 
-if [[ "${target_platform}" == "osx-64" ]]; then
+if [[ "${target_platform}" == osx-* ]]; then
   cmake_extra_args+=("-DACPP_TARGETS=omp")
   cmake_extra_args+=("-DACPP_CPU_CXX=${CXX}")
 fi

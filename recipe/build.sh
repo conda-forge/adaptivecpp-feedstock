@@ -122,8 +122,8 @@ fi
 
 cmake --install build --strip
 
-if [[ "${target_platform}" == "osx-64" ]]; then
-  # Avoid recording the ephemeral build-env compiler in the new native macOS package.
+if [[ "${target_platform}" == osx-* ]]; then
+  # Avoid recording the ephemeral build-env compiler in the macOS packages.
   sed -i.bak -E \
     "s#\"default-cpu-cxx\"[[:space:]]*:[[:space:]]*\"[^\"]*\"#\"default-cpu-cxx\"   : \"${PREFIX}/bin/clang++\"#" \
     "${PREFIX}/etc/AdaptiveCpp/acpp-core.json"
