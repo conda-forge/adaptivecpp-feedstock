@@ -2,8 +2,8 @@ schema_version: 1
 
 context:
   name: AdaptiveCpp
-  version: "25.10.0"
-  build_number: 11
+  version: "26.10.0"
+  build_number: 0
 
 package:
   name: ${{ name|lower }}
@@ -11,7 +11,7 @@ package:
 
 source:
   - url: https://github.com/AdaptiveCpp/AdaptiveCpp/archive/v${{ version }}.tar.gz
-    sha256: 334b16ebff373bd2841f83332c2ae9a45ec192f2cf964d5fdfe94e1140776059
+    sha256: 3c8932945eba3039b46b3acfb709a2402a7dda8148ea62a767881addd833eb9b
     patches:
       # Drop once upstream installs the llvm-to-backend tools next to their
       # libraries, or gives the upstream bin/ layout a working relocatable RPATH.
