@@ -1,0 +1,26 @@
+From: Jeongseok Lee <jeongseok@meta.com>
+Subject: [PATCH] Never unload backend plugins
+
+query_backends() opens every plugin to read its name and closes the ones that
+ACPP_VISIBILITY_MASK hides, then finds the same directory again through a second
+search path. Reloading the HIP plugin loads ROCm's libamd_comgr again, which
+registers its LLVM options a second time and aborts with "Option 'disassemble'
+registered more than once!".
+---
+diff --git a/src/runtime/backend_loader.cpp b/src/runtime/backend_loader.cpp
+index 7246a39..e86dbd7 100644
+--- a/src/runtime/backend_loader.cpp
++++ b/src/runtime/backend_loader.cpp
+@@ -34,6 +34,12 @@ bool load_plugin(const std::string &filename, void *&handle_out,
+                  std::string &backend_name_out) {
+   std::string message = "";
+   if (void *handle = load_library(filename, message)) {
++#ifndef _WIN32
++    // Never unload plugins. ROCm's libamd_comgr registers LLVM options with the
++    // shared libLLVM each time it is loaded and never removes them, so loading
++    // the HIP plugin again after unloading it aborts the process.
++    dlopen(filename.c_str(), RTLD_NOW | RTLD_NOLOAD | RTLD_NODELETE);
++#endif
+     if (void *symbol = get_symbol_from_library(
+             handle, "hipsycl_backend_plugin_get_name", message)) {
+       auto get_name =

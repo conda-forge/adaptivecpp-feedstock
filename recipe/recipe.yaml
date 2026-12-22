@@ -22,6 +22,10 @@ source:
       # AdaptiveCpp/AdaptiveCpp#1611).
       - if: linux
         then: patches/0003-Use-packaged-dependency-sources.patch
+      # Without this, ACPP_VISIBILITY_MASK=omp aborts on linux-64. Drop once
+      # upstream no longer loads a backend plugin again after unloading it.
+      - if: linux
+        then: patches/0005-Never-unload-backend-plugins.patch
   # AdaptiveCpp's translator fork has required address-space handling from
   # AdaptiveCpp/AdaptiveCpp#1825; conda-forge's llvm-spirv is not interchangeable.
   - if: linux and llvm_version == "16"
